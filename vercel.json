@@ -3,5 +3,18 @@
   "framework": null,
   "installCommand": null,
   "buildCommand": null,
-  "ignoreCommand": "python3 -m unittest tests/test_storefront.py -q && exit 1 || exit 0"
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "ignoreCommand": "python3 -m unittest tests/test_storefront.py -q && exit 1 || exit 0",
+  "headers": [
+    {
+      "source": "/pins.xml",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/rss+xml; charset=utf-8"
+        }
+      ]
+    }
+  ]
 }

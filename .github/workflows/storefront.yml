@@ -10,4 +10,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check the recovered planner page
-        run: python3 -m unittest tests/test_storefront.py -v
+        run: python3 -m unittest tests/test_storefront.py -q
+      - name: Check the Pinterest feed and product pages
+        run: python3 -m unittest discover -s tests -q

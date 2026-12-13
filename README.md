@@ -27,10 +27,33 @@ Two values in the `EDIT HERE` script at the top of `index.html` control the camp
 
 Fitness, Meal, and 2027 link to their existing Etsy listings (`4599144707`, `4599081891`, `4599086021`). Every product card says that 25% of every sale goes to Make-A-Wish.
 
+## Pinterest RSS
+
+Pinterest auto-publishes new items from https://zibblyshop.com/pins.xml. Each item links to a product page on this domain (`/p/<slug>`). That page's "Get it on Etsy" button uses the Etsy Share & Save URL. The feed link never points at Etsy.
+
+`scripts/build_pins_rss.py` reads `pins/manifest.json`, keeps the newest 60 pins, and writes `pins.xml`. Each `<enclosure length>` is the image file's exact byte size.
+
+Product pages are `p/<slug>/index.html`, so `/p/<slug>` is a real path. `cleanUrls` is on, and `trailingSlash` is false, so the feed URL without a trailing slash is the one that does not redirect. `/pins.xml` is served as `application/rss+xml; charset=utf-8`.
+
+Add a pin:
+
+1. Save the 1000x1500 PNG as `pins/img/YYYY-MM-DD-short-name.png`.
+2. Append an object to the `items` array in `pins/manifest.json`:
+   - `guid`: a new id that stays stable and is never reused. The file name without `.png` is a good id.
+   - `slug`: a folder that already exists under `p/`.
+   - `title` and `description`: the pin text.
+   - `pubDate`: UTC time, `YYYY-MM-DDTHH:MM:SSZ`. Pinterest publishes the oldest new item first.
+   - `image`: the file name in `pins/img/`.
+3. Run `python3 scripts/build_pins_rss.py`.
+4. Commit the PNG, `pins/manifest.json`, and `pins.xml`.
+
+In Pinterest, open Settings, then Create Pins in bulk, then Auto-publish. Connect `https://zibblyshop.com/pins.xml` on the claimed zibblyshop.com domain and choose the board.
+
 ## Check
 
 ```
-python3 -m unittest tests/test_storefront.py -v
+python3 -m unittest tests/test_storefront.py -q
+python3 -m unittest discover -s tests -q
 ```
 
-The test checks the 12 planners and their prices, the direct Etsy listing links, the Black Friday banner, and the New Year Reset Bundle hero.
+The storefront test checks the 12 planners and their prices, the direct Etsy listing links, the Black Friday banner, and the New Year Reset Bundle hero. The pins test checks the RSS feed, the image byte lengths, and the product landing pages.
