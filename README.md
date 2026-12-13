@@ -29,7 +29,7 @@ Fitness, Meal, and 2027 link to their existing Etsy listings (`4599144707`, `459
 
 ## Pinterest RSS
 
-Pinterest auto-publishes new items from https://zibblyshop.com/pins.xml. Each item links to a product page on this domain (`/p/<slug>`). That page's "Get it on Etsy" button uses the Etsy Share & Save URL. The feed link never points at Etsy.
+Pinterest auto-publishes new items from https://go.zibblyshop.com/pins.xml. Each item links to a product page on that domain (`/p/<slug>`). That page's "Get it on Etsy" button uses the Etsy Share & Save URL. The feed link never points at Etsy.
 
 `scripts/build_pins_rss.py` reads `pins/manifest.json`, keeps the newest 60 pins, and writes `pins.xml`. Each `<enclosure length>` is the image file's exact byte size.
 
@@ -47,7 +47,7 @@ Add a pin:
 3. Run `python3 scripts/build_pins_rss.py`.
 4. Commit the PNG, `pins/manifest.json`, and `pins.xml`.
 
-In Pinterest, open Settings, then Create Pins in bulk, then Auto-publish. Connect `https://zibblyshop.com/pins.xml` on the claimed zibblyshop.com domain and choose the board.
+In Pinterest, open Settings, then Create Pins in bulk, then Auto-publish. Connect `https://go.zibblyshop.com/pins.xml` on the claimed go.zibblyshop.com domain and choose the board.
 
 ## Check
 
