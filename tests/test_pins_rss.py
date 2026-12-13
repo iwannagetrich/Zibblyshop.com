@@ -1,7 +1,8 @@
 """Pinterest RSS feed and product landing pages.
 
-The feed at pins.xml is what Pinterest auto-publishes. Item links stay on
-zibblyshop.com. Etsy Share & Save URLs live only on the landing pages.
+The feed at pins.xml is what Pinterest auto-publishes. Item links, guids,
+and image URLs stay on go.zibblyshop.com. Etsy Share & Save URLs live only
+on the landing pages.
 """
 
 import importlib.util
@@ -37,11 +38,13 @@ SHARE_LINKS = {
     "small-business": "https://zibblystore.etsy.com/ca/listing/4599148289/small-business-planner-printable-2027",
 }
 
+SITE = "https://go.zibblyshop.com"
+
 SEED_LINKS = {
-    "2026-12-12-pin-fit-30": "https://zibblyshop.com/p/fitness",
-    "2026-12-12-pin-mini-31": "https://zibblyshop.com/p/mini-planner",
-    "2026-12-12-pin-mini-32": "https://zibblyshop.com/p/mini-planner",
-    "2026-12-12-pin-mini-33": "https://zibblyshop.com/p/mini-planner",
+    "2026-12-12-pin-fit-30": f"{SITE}/p/fitness",
+    "2026-12-12-pin-mini-31": f"{SITE}/p/mini-planner",
+    "2026-12-12-pin-mini-32": f"{SITE}/p/mini-planner",
+    "2026-12-12-pin-mini-33": f"{SITE}/p/mini-planner",
 }
 
 SEED_TITLES = {
@@ -49,6 +52,15 @@ SEED_TITLES = {
     "2026-12-12-pin-mini-32": "Goal Planner Printable, 3 Reset Goals with Why It Matters and First 3 Steps",
     "2026-12-12-pin-mini-33": "Month at a Glance Printable, Undated Monthly Calendar with Focus and Notes",
 }
+
+
+def pin_id(item):
+    """Stable id stored in the guid URL (the image file name without .png)."""
+    guid = item.findtext("guid")
+    name = (guid or "").rsplit("/", 1)[-1]
+    if name.endswith(".png"):
+        name = name[:-4]
+    return name
 
 
 def load_builder():
@@ -71,8 +83,14 @@ class PinsRssTests(unittest.TestCase):
         self.assertEqual(self.tree.tag, "rss")
         self.assertEqual(self.tree.attrib.get("version"), "2.0")
         self.assertIn('xmlns:media="http://search.yahoo.com/mrss/"', self.raw)
+        self.assertIn('xmlns:atom="http://www.w3.org/2005/Atom"', self.raw)
         self.assertGreaterEqual(len(self.items), 4)
-        self.assertNotIn("<atom:", self.raw.lower())
+        self.assertEqual(self.tree.findtext("./channel/link"), SITE)
+        atom = self.tree.find("./channel/{http://www.w3.org/2005/Atom}link")
+        self.assertIsNotNone(atom)
+        self.assertEqual(atom.attrib.get("href"), f"{SITE}/pins.xml")
+        self.assertEqual(atom.attrib.get("rel"), "self")
+        self.assertEqual(atom.attrib.get("type"), "application/rss+xml")
 
     def test_item_links_match_landing_pages(self):
         self.assertGreaterEqual(len(self.items), 1)
@@ -80,11 +98,11 @@ class PinsRssTests(unittest.TestCase):
             link = item.findtext("link")
             self.assertIsNotNone(link)
             self.assertTrue(
-                link.startswith("https://zibblyshop.com/p/"),
+                link.startswith(f"{SITE}/p/"),
                 link,
             )
             self.assertNotIn("etsy.com", link)
-            slug = link.removeprefix("https://zibblyshop.com/p/")
+            slug = link.removeprefix(f"{SITE}/p/")
             self.assertNotIn("/", slug)
             self.assertTrue(slug)
             page = PAGES / slug / "index.html"
@@ -96,7 +114,7 @@ class PinsRssTests(unittest.TestCase):
             enclosure = item.find("enclosure")
             self.assertIsNotNone(enclosure)
             url = enclosure.attrib["url"]
-            self.assertTrue(url.startswith("https://zibblyshop.com/pins/img/"), url)
+            self.assertTrue(url.startswith(f"{SITE}/pins/img/"), url)
             self.assertTrue(url.endswith(".png"), url)
             name = url.rsplit("/", 1)[-1]
             path = IMG_DIR / name
@@ -123,13 +141,14 @@ class PinsRssTests(unittest.TestCase):
             self.assertIsNotNone(guid)
             self.assertEqual(guid.attrib.get("isPermaLink"), "false")
             self.assertTrue(guid.text and guid.text.strip())
+            self.assertTrue(guid.text.startswith(f"{SITE}/"), guid.text)
             self.assertNotIn(guid.text, seen)
             seen.add(guid.text)
         dates = [parsedate_to_datetime(item.findtext("pubDate")) for item in self.items]
         self.assertEqual(dates, sorted(dates, reverse=True))
 
     def test_seed_pins(self):
-        by_guid = {item.findtext("guid"): item for item in self.items}
+        by_guid = {pin_id(item): item for item in self.items}
         for guid, link in SEED_LINKS.items():
             self.assertIn(guid, by_guid)
             self.assertEqual(by_guid[guid].findtext("link"), link)

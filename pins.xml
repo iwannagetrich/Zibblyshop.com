@@ -1,46 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
     <title>Zibbly Shop Pins</title>
-    <link>https://zibblyshop.com</link>
+    <link>https://go.zibblyshop.com</link>
+    <atom:link href="https://go.zibblyshop.com/pins.xml" rel="self" type="application/rss+xml"/>
     <description>Printable planner pins from Zibbly. Instant downloads you print at home.</description>
     <language>en</language>
     <lastBuildDate>Sat, 12 Dec 2026 18:00:00 GMT</lastBuildDate>
     <item>
       <title>Month at a Glance Printable, Undated Monthly Calendar with Focus and Notes</title>
-      <link>https://zibblyshop.com/p/mini-planner</link>
+      <link>https://go.zibblyshop.com/p/mini-planner</link>
       <description>See the whole month on one undated printable calendar, with boxes for focus this month, don't forget and notes. Instant download, print at home. 8 undated pages in the new year reset mini planner, CA$2.49 on Etsy.</description>
       <pubDate>Sat, 12 Dec 2026 18:00:00 GMT</pubDate>
-      <guid isPermaLink="false">2026-12-12-pin-mini-33</guid>
-      <enclosure url="https://zibblyshop.com/pins/img/2026-12-12-pin-mini-33.png" type="image/png" length="82486"/>
-      <media:content url="https://zibblyshop.com/pins/img/2026-12-12-pin-mini-33.png" medium="image" type="image/png"/>
+      <guid isPermaLink="false">https://go.zibblyshop.com/pins/img/2026-12-12-pin-mini-33.png</guid>
+      <enclosure url="https://go.zibblyshop.com/pins/img/2026-12-12-pin-mini-33.png" type="image/png" length="82486"/>
+      <media:content url="https://go.zibblyshop.com/pins/img/2026-12-12-pin-mini-33.png" medium="image" type="image/png"/>
     </item>
     <item>
       <title>Goal Planner Printable, 3 Reset Goals with Why It Matters and First 3 Steps</title>
-      <link>https://zibblyshop.com/p/mini-planner</link>
+      <link>https://go.zibblyshop.com/p/mini-planner</link>
       <description>Write 3 reset goals on one printable page, with why each one matters, the first 3 steps and a done-by date. Instant download, print at home. 8 undated pages in the new year reset mini planner, CA$2.49 on Etsy.</description>
       <pubDate>Sat, 12 Dec 2026 16:00:00 GMT</pubDate>
-      <guid isPermaLink="false">2026-12-12-pin-mini-32</guid>
-      <enclosure url="https://zibblyshop.com/pins/img/2026-12-12-pin-mini-32.png" type="image/png" length="87442"/>
-      <media:content url="https://zibblyshop.com/pins/img/2026-12-12-pin-mini-32.png" medium="image" type="image/png"/>
+      <guid isPermaLink="false">https://go.zibblyshop.com/pins/img/2026-12-12-pin-mini-32.png</guid>
+      <enclosure url="https://go.zibblyshop.com/pins/img/2026-12-12-pin-mini-32.png" type="image/png" length="87442"/>
+      <media:content url="https://go.zibblyshop.com/pins/img/2026-12-12-pin-mini-32.png" medium="image" type="image/png"/>
     </item>
     <item>
       <title>Weekly Review Printable, Sunday Reset Page for What Went Well and Next Week's Top 3</title>
-      <link>https://zibblyshop.com/p/mini-planner</link>
+      <link>https://go.zibblyshop.com/p/mini-planner</link>
       <description>Close out your week on one printable weekly review page: what went well, what didn't, what you learned and next week's top 3. Instant download, print at home. 8 undated pages in the new year reset mini planner, CA$2.49 on Etsy.</description>
       <pubDate>Sat, 12 Dec 2026 14:00:00 GMT</pubDate>
-      <guid isPermaLink="false">2026-12-12-pin-mini-31</guid>
-      <enclosure url="https://zibblyshop.com/pins/img/2026-12-12-pin-mini-31.png" type="image/png" length="163812"/>
-      <media:content url="https://zibblyshop.com/pins/img/2026-12-12-pin-mini-31.png" medium="image" type="image/png"/>
+      <guid isPermaLink="false">https://go.zibblyshop.com/pins/img/2026-12-12-pin-mini-31.png</guid>
+      <enclosure url="https://go.zibblyshop.com/pins/img/2026-12-12-pin-mini-31.png" type="image/png" length="163812"/>
+      <media:content url="https://go.zibblyshop.com/pins/img/2026-12-12-pin-mini-31.png" medium="image" type="image/png"/>
     </item>
     <item>
       <title>Weekly Workout Planner Printable, Plan Your Week of Workouts on One Page</title>
-      <link>https://zibblyshop.com/p/fitness</link>
+      <link>https://go.zibblyshop.com/p/fitness</link>
       <description>Plan your week of workouts on one printable page, with a weekly workout planner and a fitness goals sheet. Instant download, print at home. 16 pages in the fitness planner, CA$7.99 on Etsy.</description>
       <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
-      <guid isPermaLink="false">2026-12-12-pin-fit-30</guid>
-      <enclosure url="https://zibblyshop.com/pins/img/2026-12-12-pin-fit-30.png" type="image/png" length="206480"/>
-      <media:content url="https://zibblyshop.com/pins/img/2026-12-12-pin-fit-30.png" medium="image" type="image/png"/>
+      <guid isPermaLink="false">https://go.zibblyshop.com/pins/img/2026-12-12-pin-fit-30.png</guid>
+      <enclosure url="https://go.zibblyshop.com/pins/img/2026-12-12-pin-fit-30.png" type="image/png" length="206480"/>
+      <media:content url="https://go.zibblyshop.com/pins/img/2026-12-12-pin-fit-30.png" medium="image" type="image/png"/>
     </item>
   </channel>
 </rss>

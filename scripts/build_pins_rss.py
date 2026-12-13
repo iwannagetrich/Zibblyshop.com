@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Build pins.xml for Pinterest RSS auto-publish.
 
-Pinterest reads https://zibblyshop.com/pins.xml and creates a pin for each
-item. Item links stay on zibblyshop.com. The Etsy Share & Save URL lives on
-the landing page, not in the feed.
+Pinterest reads https://go.zibblyshop.com/pins.xml and creates a pin for each
+item. Item links, guids, and image URLs stay on go.zibblyshop.com. The Etsy
+Share & Save URL lives on the landing page, not in the feed.
 
 Add a daily pin:
 
@@ -38,7 +38,8 @@ IMAGE_DIR = ROOT / "pins" / "img"
 OUTPUT_PATH = ROOT / "pins.xml"
 PAGES_DIR = ROOT / "p"
 
-SITE = "https://zibblyshop.com"
+SITE = "https://go.zibblyshop.com"
+FEED_PATH = "/pins.xml"
 DEFAULT_WINDOW = 60
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 IMAGE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.png$")
@@ -160,7 +161,7 @@ def render_feed(manifest: dict | None = None, root: Path = ROOT) -> str:
                     f"      <link>{escape(page_url)}</link>",
                     f"      <description>{escape(item['description'])}</description>",
                     f"      <pubDate>{published}</pubDate>",
-                    f"      <guid isPermaLink=\"false\">{escape(item['guid'])}</guid>",
+                    f"      <guid isPermaLink=\"false\">{escape(image_url)}</guid>",
                     f"      <enclosure url={quoteattr(image_url)} type={quoteattr('image/png')} length={quoteattr(str(size))}/>",
                     f"      <media:content url={quoteattr(image_url)} medium={quoteattr('image')} type={quoteattr('image/png')}/>",
                     "    </item>",
@@ -174,12 +175,14 @@ def render_feed(manifest: dict | None = None, root: Path = ROOT) -> str:
     body = "\n".join(blocks)
     if body:
         body += "\n"
+    feed_url = f"{SITE}{FEED_PATH}"
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">\n'
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">\n'
         "  <channel>\n"
         f"    <title>{escape(title.strip())}</title>\n"
         f"    <link>{escape(link.strip())}</link>\n"
+        f"    <atom:link href={quoteattr(feed_url)} rel={quoteattr('self')} type={quoteattr('application/rss+xml')}/>\n"
         f"    <description>{escape(description.strip())}</description>\n"
         "    <language>en</language>\n"
         f"{last_build}"
