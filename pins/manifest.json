@@ -1,0 +1,40 @@
+{
+  "title": "Zibbly Shop Pins",
+  "link": "https://zibblyshop.com",
+  "description": "Printable planner pins from Zibbly. Instant downloads you print at home.",
+  "window": 60,
+  "items": [
+    {
+      "guid": "2026-12-12-pin-fit-30",
+      "slug": "fitness",
+      "title": "Weekly Workout Planner Printable, Plan Your Week of Workouts on One Page",
+      "description": "Plan your week of workouts on one printable page, with a weekly workout planner and a fitness goals sheet. Instant download, print at home. 16 pages in the fitness planner, CA$7.99 on Etsy.",
+      "pubDate": "2026-12-12T12:00:00Z",
+      "image": "2026-12-12-pin-fit-30.png"
+    },
+    {
+      "guid": "2026-12-12-pin-mini-31",
+      "slug": "mini-planner",
+      "title": "Weekly Review Printable, Sunday Reset Page for What Went Well and Next Week's Top 3",
+      "description": "Close out your week on one printable weekly review page: what went well, what didn't, what you learned and next week's top 3. Instant download, print at home. 8 undated pages in the new year reset mini planner, CA$2.49 on Etsy.",
+      "pubDate": "2026-12-12T14:00:00Z",
+      "image": "2026-12-12-pin-mini-31.png"
+    },
+    {
+      "guid": "2026-12-12-pin-mini-32",
+      "slug": "mini-planner",
+      "title": "Goal Planner Printable, 3 Reset Goals with Why It Matters and First 3 Steps",
+      "description": "Write 3 reset goals on one printable page, with why each one matters, the first 3 steps and a done-by date. Instant download, print at home. 8 undated pages in the new year reset mini planner, CA$2.49 on Etsy.",
+      "pubDate": "2026-12-12T16:00:00Z",
+      "image": "2026-12-12-pin-mini-32.png"
+    },
+    {
+      "guid": "2026-12-12-pin-mini-33",
+      "slug": "mini-planner",
+      "title": "Month at a Glance Printable, Undated Monthly Calendar with Focus and Notes",
+      "description": "See the whole month on one undated printable calendar, with boxes for focus this month, don't forget and notes. Instant download, print at home. 8 undated pages in the new year reset mini planner, CA$2.49 on Etsy.",
+      "pubDate": "2026-12-12T18:00:00Z",
+      "image": "2026-12-12-pin-mini-33.png"
+    }
+  ]
+}
