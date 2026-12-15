@@ -6,6 +6,7 @@ on the landing pages.
 """
 
 import importlib.util
+import json
 import unittest
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -85,6 +86,7 @@ class PinsRssTests(unittest.TestCase):
         self.assertIn('xmlns:media="http://search.yahoo.com/mrss/"', self.raw)
         self.assertIn('xmlns:atom="http://www.w3.org/2005/Atom"', self.raw)
         self.assertGreaterEqual(len(self.items), 4)
+        self.assertLessEqual(len(self.items), 60)
         self.assertEqual(self.tree.findtext("./channel/link"), SITE)
         atom = self.tree.find("./channel/{http://www.w3.org/2005/Atom}link")
         self.assertIsNotNone(atom)
@@ -148,16 +150,27 @@ class PinsRssTests(unittest.TestCase):
         self.assertEqual(dates, sorted(dates, reverse=True))
 
     def test_seed_pins(self):
+        manifest = json.loads((ROOT / "pins" / "manifest.json").read_text(encoding="utf-8"))
+        window = manifest.get("window", 60)
+        newest = {item["guid"] for item in self.builder.newest_items(manifest["items"], window)}
         by_guid = {pin_id(item): item for item in self.items}
+        self.assertLessEqual(len(self.items), window)
         for guid, link in SEED_LINKS.items():
+            self.assertTrue((IMG_DIR / f"{guid}.png").is_file())
+            if guid not in newest:
+                self.assertNotIn(guid, by_guid)
+                continue
             self.assertIn(guid, by_guid)
             self.assertEqual(by_guid[guid].findtext("link"), link)
             self.assertIn(f"{guid}.png", by_guid[guid].find("enclosure").attrib["url"])
         for guid, title in SEED_TITLES.items():
+            if guid not in by_guid:
+                continue
             self.assertEqual(by_guid[guid].findtext("title"), title)
-        fitness = by_guid["2026-12-12-pin-fit-30"].findtext("description")
-        self.assertIn("fitness goals", fitness)
-        self.assertIn("CA$7.99", fitness)
+        if "2026-12-12-pin-fit-30" in by_guid:
+            fitness = by_guid["2026-12-12-pin-fit-30"].findtext("description")
+            self.assertIn("fitness goals", fitness)
+            self.assertIn("CA$7.99", fitness)
 
     def test_feed_matches_builder(self):
         self.assertEqual(self.builder.render_feed(), self.raw)
@@ -186,7 +199,10 @@ class PinsRssTests(unittest.TestCase):
 
     def test_no_banned_name_in_feed_or_pages(self):
         self.assertNotIn(BANNED, self.raw)
-        self.assertNotIn(BANNED, (ROOT / "scripts" / "build_pins_rss.py").read_text(encoding="utf-8"))
+        scripts = sorted((ROOT / "scripts").glob("*.py"))
+        self.assertGreaterEqual(len(scripts), 1)
+        for script in scripts:
+            self.assertNotIn(BANNED, script.read_text(encoding="utf-8"), script)
         self.assertNotIn(BANNED, (ROOT / "pins" / "manifest.json").read_text(encoding="utf-8"))
         pages = sorted(PAGES.rglob("*.html"))
         self.assertGreaterEqual(len(pages), len(SHARE_LINKS))

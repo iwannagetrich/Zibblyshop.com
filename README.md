@@ -49,6 +49,12 @@ Add a pin:
 
 In Pinterest, open Settings, then Create Pins in bulk, then Auto-publish. Connect `https://go.zibblyshop.com/pins.xml` on the claimed go.zibblyshop.com domain and choose the board.
 
+## Daily pins
+
+`.github/workflows/daily-pins.yml` (`daily-pins`) runs at 13:00 UTC, and when started by hand. It uses Pillow, not a paid image API, to make 10 new 1000x1500 pins from the product photos already on the landing pages. It rotates across every product, appends them to `pins/manifest.json`, rebuilds `pins.xml` (newest 60), runs `python3 -m unittest tests/test_storefront.py -q`, and commits to `main` so Vercel redeploys.
+
+Each feed link stays on `https://go.zibblyshop.com/p/<slug>`. That page's buy button is the product's existing Etsy Share & Save `/ca/` link, which is the only checkout. A second run on the same UTC date adds nothing.
+
 ## Check
 
 ```

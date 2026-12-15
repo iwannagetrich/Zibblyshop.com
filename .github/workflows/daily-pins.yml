@@ -1,0 +1,44 @@
+name: daily-pins
+
+on:
+  schedule:
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-pins
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Pillow
+        run: pip install -r requirements.txt
+      - name: Create today's pins
+        run: python3 scripts/generate_daily_pins.py
+      - name: Check the storefront
+        run: python3 -m unittest tests/test_storefront.py -q
+      - name: Check the feed
+        run: python3 -m unittest discover -s tests -q
+      - name: Commit pins
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- pins/manifest.json pins.xml pins/img
+          if git diff --cached --quiet; then
+            echo "No new pins to publish."
+            exit 0
+          fi
+          git commit -m "Publish 10 daily Pinterest pins."
+          git push

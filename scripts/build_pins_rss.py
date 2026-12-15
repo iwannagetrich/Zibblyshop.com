@@ -20,6 +20,9 @@ Add a daily pin:
 
 The script keeps the newest `window` items (default 60). Pinterest publishes
 the oldest new item first, up to its daily cap.
+
+`scripts/generate_daily_pins.py` adds 10 pins for the current UTC date and
+then runs this builder. The daily GitHub Action commits that result.
 """
 
 from __future__ import annotations
