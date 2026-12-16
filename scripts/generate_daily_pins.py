@@ -30,7 +30,7 @@ SITE = "https://go.zibblyshop.com"
 DAILY_COUNT = 10
 PIN_W = 1000
 PIN_H = 1500
-# Spaced from 08:00Z through 12:30Z so a 13:00Z publish sees all 10 as ready.
+# Spaced from 08:00Z through 12:30Z so the 13:17Z publish sees all 10 as ready.
 PUB_SLOTS = tuple(8 * 60 + 30 * i for i in range(DAILY_COUNT))
 
 H1_RE = re.compile(r"<h1>(.*?)</h1>", re.S)

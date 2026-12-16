@@ -2,7 +2,13 @@ name: daily-pins
 
 on:
   schedule:
-    - cron: "0 13 * * *"
+    # Minute 17, not 0. GitHub drops scheduled runs queued at the top of
+    # the hour and does not record a run. 13:17 UTC is the primary publish.
+    - cron: "17 13 * * *"
+    # Same-day fallback if 13:17 was dropped. The generator skips a date
+    # that already has its 10 pins, so this commit is a no-op when the
+    # first run succeeded.
+    - cron: "17 16 * * *"
   workflow_dispatch:
 
 permissions:

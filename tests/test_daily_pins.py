@@ -184,7 +184,9 @@ class DailyPinTests(unittest.TestCase):
         for blob in (script, workflow):
             self.assertNotIn(BANNED, blob)
             self.assertNotIn(TIDY, blob)
-        self.assertIn('cron: "0 13 * * *"', workflow)
+        self.assertIn('cron: "17 13 * * *"', workflow)
+        self.assertIn('cron: "17 16 * * *"', workflow)
+        self.assertNotIn('cron: "0 13 * * *"', workflow)
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("contents: write", workflow)
         self.assertIn("tests/test_storefront.py", workflow)

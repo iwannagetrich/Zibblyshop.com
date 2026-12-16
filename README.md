@@ -51,7 +51,7 @@ In Pinterest, open Settings, then Create Pins in bulk, then Auto-publish. Connec
 
 ## Daily pins
 
-`.github/workflows/daily-pins.yml` (`daily-pins`) runs at 13:00 UTC, and when started by hand. It uses Pillow, not a paid image API, to make 10 new 1000x1500 pins from the product photos already on the landing pages. It rotates across every product, appends them to `pins/manifest.json`, rebuilds `pins.xml` (newest 60), runs `python3 -m unittest tests/test_storefront.py -q`, and commits to `main` so Vercel redeploys.
+`.github/workflows/daily-pins.yml` (`daily-pins`) runs at 13:17 UTC and again at 16:17 UTC, and when started by hand. The minute is 17, not 0, because GitHub can drop a scheduled run queued at the top of the hour without recording it. The 16:17 run is the fallback. The script skips a UTC date that already has its 10 pins, so the second run does nothing when the first one committed. It uses Pillow, not a paid image API, to make 10 new 1000x1500 pins from the product photos already on the landing pages. It rotates across every product, appends them to `pins/manifest.json`, rebuilds `pins.xml` (newest 60), runs `python3 -m unittest tests/test_storefront.py -q`, and commits to `main` so Vercel redeploys.
 
 Each feed link stays on `https://go.zibblyshop.com/p/<slug>`. That page's buy button is the product's existing Etsy Share & Save `/ca/` link, which is the only checkout. A second run on the same UTC date adds nothing.
 
