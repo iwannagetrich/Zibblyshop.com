@@ -2,10 +2,9 @@
 
 A README-only commit previously deployed over the shop and the domain 404ed.
 This fails unless index.html is still the static catalog with its prices
-and Etsy listing links.
+and Share & Save listing links.
 
-The Christmas hero and the 12-planner bundle are retired.
-The homepage leads with the Black Friday sale and the New Year Reset Bundle.
+The homepage leads with New Year Reset & 2027 Printable Planners.
 """
 
 import re
@@ -15,21 +14,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "index.html"
 VERCEL = ROOT / "vercel.json"
+BANNED_WISH = "Make" + "-A-" + "Wish"
+BANNED_SALE = "Black" + " Friday"
+BANNED_CYBER = "Cyber" + " Monday"
 
-# name, price, Etsy listing id, optional badge
-PLANNERS = [
-    ("Fitness Planner", "7.99", "4599144707", None),
-    ("Meal Planner", "5.99", "4599081891", None),
-    ("2027 Planner", "6.99", "4599086021", "New year"),
-    ("Budget Planner", "7.99", "4598975283", "Popular"),
-    ("Cleaning Planner", "5.99", "4599103238", None),
-    ("Moving Planner", "7.99", "4599146635", None),
-    ("Wedding Planner", "12.99", "4599126511", None),
-    ("Focus Daily Planner", "6.99", "4599122160", None),
-    ("Christmas Planner", "7.99", "4599148952", "Holiday"),
-    ("Travel Planner", "7.99", "4599127589", None),
-    ("Reading Journal", "7.99", "4599128843", None),
-    ("Small Business Planner", "9.99", "4599148289", None),
+# name, price, Share & Save URL
+PRODUCTS = [
+    ("New Year Reset Bundle", "14.99", "https://zibblystore.etsy.com/ca/listing/4602697564/new-year-reset-bundle-2027-planner"),
+    ("New Year Reset Mini Planner", "2.49", "https://zibblystore.etsy.com/ca/listing/4628538314/weekly-planner-printable-undated-habit"),
+    ("Holiday Bundle", "10.99", "https://zibblystore.etsy.com/ca/listing/4602671949/holiday-planner-bundle-christmas-planner"),
+    ("2027 Planner", "6.99", "https://zibblystore.etsy.com/ca/listing/4599086021/2027-planner-printable-new-year-goal"),
+    ("Fitness Planner", "7.99", "https://zibblystore.etsy.com/ca/listing/4599144707/fitness-planner-printable-2027-workout"),
+    ("Meal Planner", "5.99", "https://zibblystore.etsy.com/ca/listing/4599081891/meal-planner-printable-weekly-meal-plan"),
+    ("ADHD Planner", "6.99", "https://zibblystore.etsy.com/ca/listing/4599122160/adhd-planner-printable-daily-planner"),
+    ("Budget Planner", "7.99", "https://zibblystore.etsy.com/ca/listing/4598975283/2027-budget-planner-printable-monthly"),
+    ("Cleaning Planner", "5.99", "https://zibblystore.etsy.com/ca/listing/4599103238/cleaning-planner-printable-cleaning"),
+    ("Moving Planner", "7.99", "https://zibblystore.etsy.com/ca/listing/4599146635/moving-planner-printable-moving"),
+    ("Wedding Planner", "12.99", "https://zibblystore.etsy.com/ca/listing/4599126511/wedding-planner-printable-budget-guest"),
+    ("Christmas Planner", "4.99", "https://zibblystore.etsy.com/ca/listing/4599148952/christmas-planner-printable-holiday"),
+    ("Travel Planner", "7.99", "https://zibblystore.etsy.com/ca/listing/4599127589/travel-planner-printable-itinerary"),
+    ("Reading Journal", "7.99", "https://zibblystore.etsy.com/ca/listing/4599128843/reading-journal-printable-book-log"),
+    ("Small Business Planner", "9.99", "https://zibblystore.etsy.com/ca/listing/4599148289/small-business-planner-printable-2027"),
 ]
 
 
@@ -44,27 +49,32 @@ class StorefrontRecoveryTests(unittest.TestCase):
         self.assertGreater(INDEX.stat().st_size, 1000)
         self.assertFalse((ROOT / "package.json").exists())
 
+    def test_domain_verify_tags_stay(self):
+        self.assertIn('<meta name="p:domain_verify" content="c033a961bbce7b9072b5f3a9f8a3c6d8"/>', self.html)
+        self.assertIn('<meta name="p:domain_verify" content="43828ae03558d20a6bb5fa2e63902b85"/>', self.html)
+        self.assertEqual(self.html.count('name="p:domain_verify"'), 2)
+
     def test_catalog_prices_and_listing_links(self):
         rows = re.findall(
-            r'\["((?:\\.|[^"\\])*)","((?:\\.|[^"\\])*)","([0-9.]+)","(\d+)","([^"]+)"(?:,\"([^\"]+)\")?\]',
+            r'\["((?:\\.|[^"\\])*)","((?:\\.|[^"\\])*)","([0-9.]+)","(https://zibblystore\.etsy\.com/ca/listing/[^"]+)"',
             self.html,
         )
-        self.assertEqual(len(rows), 12)
-        found = [(name, price, listing, badge or None) for name, _blurb, price, listing, _img, badge in rows]
-        self.assertEqual(found, list(PLANNERS))
-        total = round(sum(float(price) for _n, price, _i, _b in PLANNERS), 2)
-        self.assertEqual(total, 96.88)
-        self.assertNotIn("https://www.etsy.com/ca/listing/4599392487", self.html)
-        self.assertNotIn("CA$34.99", self.html)
-        self.assertNotIn("CA$96.88", self.html)
-        self.assertNotIn("All 12 planners", self.html)
-        self.assertIn("https://www.etsy.com/ca/shop/ZibblyStore", self.html)
-        self.assertIn("https://i.etsystatic.com/68537175/r/il/", self.html)
-        self.assertIn("https://www.etsy.com/ca/listing/'+p[3]+'", self.html)
+        self.assertEqual(len(rows), 15)
+        found = [(name, price, url) for name, _blurb, price, url in rows]
+        self.assertEqual(found, list(PRODUCTS))
+        self.assertEqual(found[0][0], "New Year Reset Bundle")
+        self.assertEqual(found[1][0], "New Year Reset Mini Planner")
+        self.assertIn("Holiday Bundle", [name for name, _price, _url in found])
+        self.assertNotIn("CA$7.99", self.html.split("Christmas Planner", 1)[1].split("Travel Planner", 1)[0])
+        self.assertIn('["Christmas Planner"', self.html)
+        self.assertIn('"4.99"', self.html)
+        self.assertNotIn("https://www.etsy.com", self.html)
+        self.assertIn('href="https://zibblystore.etsy.com"', self.html)
         self.assertIn("Buy now on Etsy", self.html)
         self.assertNotIn(">Buy on Etsy<", self.html)
-        for _name, _price, listing, _badge in PLANNERS:
-            self.assertIn(listing, self.html)
+        self.assertIn("CA$'+p[2]", self.html)
+        for _name, _price, url in PRODUCTS:
+            self.assertIn(url, self.html)
 
     def test_page_copy_and_policies(self):
         for phrase in (
@@ -76,12 +86,19 @@ class StorefrontRecoveryTests(unittest.TestCase):
             "This website does not collect personal information",
             "no accounts, forms, cookies or analytics",
             'build(PLANNERS,"grid")',
-            "25% of every sale goes to Make-A-Wish 💛",
-            "25% of every sale is donated to Make-A-Wish.",
+            "25% of every sale goes to charity",
+            "New Year Reset &amp; 2027 Printable Planners",
+            "New Year Reset Bundle · CA$14.99",
+            "New Year Reset Mini Planner · CA$2.49",
+            "30% off shop-wide on Etsy",
+            "New Year Reset sale, through Jan 2.",
         ):
             self.assertIn(phrase, self.html)
+        self.assertNotIn(BANNED_WISH, self.html)
+        self.assertNotIn(BANNED_SALE, self.html)
+        self.assertNotIn(BANNED_CYBER, self.html)
 
-    def test_black_friday_reset_bundle_replaces_christmas_promo(self):
+    def test_new_year_hero_replaces_the_sale_banner(self):
         html = self.html
         for gone in (
             "hero-christmas",
@@ -89,49 +106,33 @@ class StorefrontRecoveryTests(unittest.TestCase):
             "hero-season",
             "SEASONAL-CHRISTMAS",
             "data-show-through",
-            "christmas + meal planner bundle",
-            "holiday pick",
-            "christmas, planned on one page",
-            "4602671949",
+            "BLACK_FRIDAY_PERCENT",
+            "data-bf-suffix",
             "TidyFoundry",
             "Zibbly Tidy",
+            BANNED_SALE,
+            BANNED_CYBER,
+            BANNED_WISH,
         ):
             self.assertNotIn(gone, html)
-        # The Christmas planner listing stays in the catalog. The promo does not.
         self.assertIn("Christmas Planner", html)
-
         self.assertLess(html.index('id="hero-reset"'), html.index('id="planners"'))
-        self.assertNotIn('id="bundle"', html)
-        self.assertNotIn('id="inside"', html)
-
         hero = html.split('id="hero-reset"', 1)[1].split('id="planners"', 1)[0]
         for phrase in (
+            "New Year Reset &amp; 2027 Printable Planners",
             "New Year Reset Bundle",
-            "Fitness Planner",
-            "Meal Planner",
-            "2027 Planner",
+            "New Year Reset Mini Planner",
+            "CA$14.99",
+            "CA$2.49",
             "data-reset-bundle",
-            "Buy now on Etsy",
-            "25% of every sale goes to Make-A-Wish 💛",
-            "25% of every sale is donated to Make-A-Wish.",
-            "https://www.etsy.com/ca/listing/4599144707",
-            "https://www.etsy.com/ca/listing/4599081891",
-            "https://www.etsy.com/ca/listing/4599086021",
+            "25% of every sale goes to charity",
+            "https://zibblystore.etsy.com/ca/listing/4628538314/weekly-planner-printable-undated-habit",
         ):
             self.assertIn(phrase, hero)
-        self.assertIsNone(re.search(r"(CA\$|\d+\.\d{2})", hero))
-
         urls = re.findall(r'NEW_YEAR_RESET_BUNDLE_URL\s*=\s*"([^"]+)"', html)
-        self.assertEqual(urls, ["https://www.etsy.com/ca/listing/4602697564"])
-        self.assertEqual(html.count("https://www.etsy.com/ca/listing/4602697564"), 1)
-        self.assertNotIn("https://www.etsy.com/shop/ZibblyStore", html)
+        self.assertEqual(urls, ["https://zibblystore.etsy.com/ca/listing/4602697564/new-year-reset-bundle-2027-planner"])
+        self.assertEqual(html.count("https://zibblystore.etsy.com/ca/listing/4602697564/new-year-reset-bundle-2027-planner"), 2)
         self.assertIn("el.href = NEW_YEAR_RESET_BUNDLE_URL;", html)
-        self.assertIn("var BLACK_FRIDAY_PERCENT = 30;", html)
-        self.assertIn('BLACK_FRIDAY_PERCENT + "% off on Etsy"', html)
-        self.assertIn("Black Friday sale on every planner<span data-bf-suffix>", html)
-        self.assertNotIn("30%", html)
-        self.assertIn("In the reset bundle", html)
-
         self.assertNotRegex(html, r"\d[\d,]*\s+reviews?")
         self.assertNotIn("★★", html)
 
