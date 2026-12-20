@@ -16,16 +16,11 @@ Project `zibblyshop` (`prj_aj2kVhExDE57yoNi3Zvu0MGczykO`) on team `nate-afcc`. F
 
 That skip applies to a deployment of a commit that contains this `vercel.json`. It is not in effect for production until this branch is merged to `main`.
 
-## Seasonal campaign
+## Homepage
 
-The homepage is the Black Friday / Cyber Monday campaign. The hero is the New Year Reset Bundle: Fitness Planner, Meal Planner, and 2027 Planner. Product cards link straight to each Etsy listing. The 12-planner bundle is not on the page. The Christmas planner listing is still in the catalog.
+The homepage is New Year Reset & 2027 Printable Planners. The banner promotes 30% off shop-wide on Etsy for the New Year Reset sale, through Jan 2. The lead offers are the New Year Reset Bundle (CA$14.99) and the New Year Reset Mini Planner (CA$2.49). The Holiday Bundle is CA$10.99. Product cards link to the Share & Save `/ca/` listing on `zibblystore.etsy.com`. Every product card says that 25% of every sale goes to charity. Landing pages say "30% off right now on Etsy".
 
-Two values in the `EDIT HERE` script at the top of `index.html` control the campaign:
-
-- `BLACK_FRIDAY_PERCENT` — the store-wide Etsy discount shown in the banner. Default `30`. Change this one number to match the live sale. Listing prices on the page are not rewritten.
-- `NEW_YEAR_RESET_BUNDLE_URL` — the bundle button uses this. It is `https://www.etsy.com/ca/listing/4602697564`. That string appears once.
-
-Fitness, Meal, and 2027 link to their existing Etsy listings (`4599144707`, `4599081891`, `4599086021`). Every product card says that 25% of every sale goes to Make-A-Wish.
+`NEW_YEAR_RESET_BUNDLE_URL` in the `EDIT HERE` script is `https://zibblystore.etsy.com/ca/listing/4602697564/new-year-reset-bundle-2027-planner`. The bundle button reads that value.
 
 ## Pinterest RSS
 
@@ -62,4 +57,4 @@ python3 -m unittest tests/test_storefront.py -q
 python3 -m unittest discover -s tests -q
 ```
 
-The storefront test checks the 12 planners and their prices, the direct Etsy listing links, the Black Friday banner, and the New Year Reset Bundle hero. The pins test checks the RSS feed, the image byte lengths, and the product landing pages.
+The storefront test checks the 15 products and their prices, the Share & Save listing links, and the New Year Reset hero. The pins test checks the RSS feed, the image byte lengths, and the product landing pages.
