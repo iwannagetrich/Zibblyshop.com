@@ -515,6 +515,86 @@
       "description": "Printable Wedding Planner. Digital planner pages, instant download, nothing to ship. Wedding planner pages for guests, budget, and the day. 25% of every sale goes to charity.",
       "pubDate": "2026-12-20T12:30:00Z",
       "image": "2026-12-20-daily-10-wedding.png"
+    },
+    {
+      "guid": "2026-12-21-daily-01-2027-planner",
+      "slug": "2027-planner",
+      "title": "2027 Planner Digital Download | Printable Planner Pages",
+      "description": "2027 Planner printable. A digital planner you download and print at home. 2027 planner pages for goals, months, and the new year. 25% of every sale goes to charity.",
+      "pubDate": "2026-12-21T08:00:00Z",
+      "image": "2026-12-21-daily-01-2027-planner.png"
+    },
+    {
+      "guid": "2026-12-21-daily-02-adhd",
+      "slug": "adhd",
+      "title": "ADHD Planner | Instant Download Printable Planner",
+      "description": "Printable ADHD Planner. Digital planner pages, instant download, nothing to ship. ADHD planner pages for daily focus, tasks, and a calmer routine. 25% of every sale goes to charity.",
+      "pubDate": "2026-12-21T08:30:00Z",
+      "image": "2026-12-21-daily-02-adhd.png"
+    },
+    {
+      "guid": "2026-12-21-daily-03-budget",
+      "slug": "budget",
+      "title": "Printable Budget Planner | Instant Digital Planner",
+      "description": "Budget Planner: printable digital planner. Print at home the same day. Budget planner pages for bills, savings, and the month. 25% of every sale goes to charity.",
+      "pubDate": "2026-12-21T09:00:00Z",
+      "image": "2026-12-21-daily-03-budget.png"
+    },
+    {
+      "guid": "2026-12-21-daily-04-christmas",
+      "slug": "christmas",
+      "title": "Christmas Planner Printable | Digital Planner Download",
+      "description": "Christmas Planner printable. A digital planner you download and print at home. Christmas planner pages for gifts, meals, and the holiday. 25% of every sale goes to charity.",
+      "pubDate": "2026-12-21T09:30:00Z",
+      "image": "2026-12-21-daily-04-christmas.png"
+    },
+    {
+      "guid": "2026-12-21-daily-05-cleaning",
+      "slug": "cleaning",
+      "title": "Cleaning Planner | Printable Digital Planner, Instant Download",
+      "description": "Printable Cleaning Planner. Digital planner pages, instant download, nothing to ship. Cleaning planner pages for chores and a reset routine. 25% of every sale goes to charity.",
+      "pubDate": "2026-12-21T10:00:00Z",
+      "image": "2026-12-21-daily-05-cleaning.png"
+    },
+    {
+      "guid": "2026-12-21-daily-06-fitness",
+      "slug": "fitness",
+      "title": "Printable Fitness Planner | Digital Planner to Print at Home",
+      "description": "Fitness Planner: printable digital planner. Print at home the same day. Fitness planner pages for workouts and the week ahead. 25% of every sale goes to charity.",
+      "pubDate": "2026-12-21T10:30:00Z",
+      "image": "2026-12-21-daily-06-fitness.png"
+    },
+    {
+      "guid": "2026-12-21-daily-07-holiday-bundle",
+      "slug": "holiday-bundle",
+      "title": "Holiday Bundle Digital Download | Printable Planner Pages",
+      "description": "Holiday Bundle printable. A digital planner you download and print at home. Holiday planner bundle for Christmas planning and meals. 25% of every sale goes to charity.",
+      "pubDate": "2026-12-21T11:00:00Z",
+      "image": "2026-12-21-daily-07-holiday-bundle.png"
+    },
+    {
+      "guid": "2026-12-21-daily-08-meal",
+      "slug": "meal",
+      "title": "Meal Planner | Instant Download Printable Planner",
+      "description": "Printable Meal Planner. Digital planner pages, instant download, nothing to ship. Meal planner pages for dinners, groceries, and the week. 25% of every sale goes to charity.",
+      "pubDate": "2026-12-21T11:30:00Z",
+      "image": "2026-12-21-daily-08-meal.png"
+    },
+    {
+      "guid": "2026-12-21-daily-09-mini-planner",
+      "slug": "mini-planner",
+      "title": "Printable New Year Reset Mini Planner | Instant Digital Planner",
+      "description": "New Year Reset Mini Planner: printable digital planner. Print at home the same day. Undated mini planner pages for the week and a monthly view. 25% of every sale goes to charity.",
+      "pubDate": "2026-12-21T12:00:00Z",
+      "image": "2026-12-21-daily-09-mini-planner.png"
+    },
+    {
+      "guid": "2026-12-21-daily-10-moving",
+      "slug": "moving",
+      "title": "Moving Planner Printable | Digital Planner Download",
+      "description": "Moving Planner printable. A digital planner you download and print at home. Moving planner pages for boxes, dates, and the new place. 25% of every sale goes to charity.",
+      "pubDate": "2026-12-21T12:30:00Z",
+      "image": "2026-12-21-daily-10-moving.png"
     }
   ]
 }
