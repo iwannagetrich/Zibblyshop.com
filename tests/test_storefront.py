@@ -22,7 +22,6 @@ BANNED_CYBER = "Cyber" + " Monday"
 PRODUCTS = [
     ("New Year Reset Bundle", "14.99", "https://zibblystore.etsy.com/ca/listing/4602697564/new-year-reset-bundle-2027-planner"),
     ("New Year Reset Mini Planner", "2.49", "https://zibblystore.etsy.com/ca/listing/4628538314/weekly-planner-printable-undated-habit"),
-    ("Holiday Bundle", "10.99", "https://zibblystore.etsy.com/ca/listing/4602671949/holiday-planner-bundle-christmas-planner"),
     ("2027 Planner", "6.99", "https://zibblystore.etsy.com/ca/listing/4599086021/2027-planner-printable-new-year-goal"),
     ("Fitness Planner", "7.99", "https://zibblystore.etsy.com/ca/listing/4599144707/fitness-planner-printable-2027-workout"),
     ("Meal Planner", "5.99", "https://zibblystore.etsy.com/ca/listing/4599081891/meal-planner-printable-weekly-meal-plan"),
@@ -31,7 +30,6 @@ PRODUCTS = [
     ("Cleaning Planner", "5.99", "https://zibblystore.etsy.com/ca/listing/4599103238/cleaning-planner-printable-cleaning"),
     ("Moving Planner", "7.99", "https://zibblystore.etsy.com/ca/listing/4599146635/moving-planner-printable-moving"),
     ("Wedding Planner", "12.99", "https://zibblystore.etsy.com/ca/listing/4599126511/wedding-planner-printable-budget-guest"),
-    ("Christmas Planner", "4.99", "https://zibblystore.etsy.com/ca/listing/4599148952/christmas-planner-printable-holiday"),
     ("Travel Planner", "7.99", "https://zibblystore.etsy.com/ca/listing/4599127589/travel-planner-printable-itinerary"),
     ("Reading Journal", "7.99", "https://zibblystore.etsy.com/ca/listing/4599128843/reading-journal-printable-book-log"),
     ("Small Business Planner", "9.99", "https://zibblystore.etsy.com/ca/listing/4599148289/small-business-planner-printable-2027"),
@@ -59,15 +57,18 @@ class StorefrontRecoveryTests(unittest.TestCase):
             r'\["((?:\\.|[^"\\])*)","((?:\\.|[^"\\])*)","([0-9.]+)","(https://zibblystore\.etsy\.com/ca/listing/[^"]+)"',
             self.html,
         )
-        self.assertEqual(len(rows), 15)
+        self.assertEqual(len(rows), 13)
         found = [(name, price, url) for name, _blurb, price, url in rows]
         self.assertEqual(found, list(PRODUCTS))
-        self.assertEqual(found[0][0], "New Year Reset Bundle")
-        self.assertEqual(found[1][0], "New Year Reset Mini Planner")
-        self.assertIn("Holiday Bundle", [name for name, _price, _url in found])
-        self.assertNotIn("CA$7.99", self.html.split("Christmas Planner", 1)[1].split("Travel Planner", 1)[0])
-        self.assertIn('["Christmas Planner"', self.html)
-        self.assertIn('"4.99"', self.html)
+        self.assertEqual([name for name, _price, _url in found[:3]], [
+            "New Year Reset Bundle",
+            "New Year Reset Mini Planner",
+            "2027 Planner",
+        ])
+        self.assertNotIn("4602671949", self.html)
+        self.assertNotIn("4599148952", self.html)
+        self.assertNotIn("christmas", self.html.lower())
+        self.assertNotIn("holiday", self.html.lower())
         self.assertNotIn("https://www.etsy.com", self.html)
         self.assertIn('href="https://zibblystore.etsy.com"', self.html)
         self.assertIn("Buy now on Etsy", self.html)
@@ -115,7 +116,6 @@ class StorefrontRecoveryTests(unittest.TestCase):
             BANNED_WISH,
         ):
             self.assertNotIn(gone, html)
-        self.assertIn("Christmas Planner", html)
         self.assertLess(html.index('id="hero-reset"'), html.index('id="planners"'))
         hero = html.split('id="hero-reset"', 1)[1].split('id="planners"', 1)[0]
         for phrase in (
@@ -135,6 +135,19 @@ class StorefrontRecoveryTests(unittest.TestCase):
         self.assertIn("el.href = NEW_YEAR_RESET_BUNDLE_URL;", html)
         self.assertNotRegex(html, r"\d[\d,]*\s+reviews?")
         self.assertNotIn("★★", html)
+
+    def test_retired_pages_stay_reachable_and_are_not_cross_sold(self):
+        for slug in ("christmas", "holiday-bundle"):
+            page = ROOT / "p" / slug / "index.html"
+            self.assertTrue(page.is_file(), page)
+        for page in sorted((ROOT / "p").glob("*/index.html")):
+            if page.parent.name in {"christmas", "holiday-bundle"}:
+                continue
+            html = page.read_text(encoding="utf-8").lower()
+            self.assertNotIn("christmas", html, page)
+            self.assertNotIn("holiday", html, page)
+            self.assertNotIn("4602671949", html, page)
+            self.assertNotIn("4599148952", html, page)
 
     def test_vercel_serves_static_root_and_skips_a_bad_commit(self):
         self.assertIn('"framework": null', self.vercel)
