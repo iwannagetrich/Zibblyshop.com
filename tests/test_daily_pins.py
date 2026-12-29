@@ -46,21 +46,26 @@ class DailyPinTests(unittest.TestCase):
             self.assertIn(product["image_src"], page)
             self.assertTrue(product["name"])
 
-    def test_rotation_covers_every_product(self):
+    def test_rotation_weights_lead_products_and_skips_retired(self):
+        retired = {"christmas", "holiday-bundle"}
         seen = set()
-        first = None
-        for offset in range(len(self.products)):
-            day = date(2026, 1, 1) + timedelta(days=offset)
+        mini_counts = []
+        for offset in range(20):
+            day = date(2026, 12, 29) + timedelta(days=offset)
             chosen = self.gen.select_products(self.products, day, 10)
             slugs = [product["slug"] for product in chosen]
             self.assertEqual(len(slugs), 10)
-            self.assertEqual(len(set(slugs)), 10)
-            if first is None:
-                first = slugs
+            self.assertTrue(retired.isdisjoint(slugs))
+            self.assertEqual(slugs[0], "mini-planner")
+            mini_counts.append(slugs.count("mini-planner"))
+            self.assertGreaterEqual(slugs.count("mini-planner"), 3)
+            self.assertGreaterEqual(slugs.count("reset-bundle"), 2)
+            self.assertGreaterEqual(slugs.count("2027-planner"), 2)
+            self.assertGreaterEqual(slugs.count("budget"), 2)
             seen.update(slugs)
-        self.assertEqual(seen, {product["slug"] for product in self.products})
-        later = [product["slug"] for product in self.gen.select_products(self.products, date(2026, 1, 2), 10)]
-        self.assertNotEqual(later, first)
+        active = {product["slug"] for product in self.products} - retired
+        self.assertEqual(seen, active)
+        self.assertGreaterEqual(min(mini_counts), 3)
 
     def test_plan_is_keyword_rich_and_spread_through_the_day(self):
         day = date(2026, 6, 1)
@@ -76,7 +81,15 @@ class DailyPinTests(unittest.TestCase):
         for pin in planned:
             self.assertTrue(pin["guid"].startswith("2026-06-01-daily-"))
             self.assertIn("printable", pin["title"].lower())
-            self.assertIn("planner", pin["title"].lower())
+            self.assertTrue("planner" in pin["title"].lower() or "bundle" in pin["title"].lower() or "journal" in pin["title"].lower())
+            self.assertIn("get ready for 2027", pin["title"].lower())
+            self.assertIn("get ready for 2027", pin["description"].lower())
+            self.assertIn("get ready for 2027", pin["headline"].lower())
+            self.assertIn("get ready for 2027", pin["subline"].lower())
+            blob = " ".join([pin["title"], pin["description"], pin["headline"], pin["subline"], pin["guid"], pin["image"]]).lower()
+            for word in ("christmas", "holiday", "festive", "xmas", "50%"):
+                self.assertNotIn(word, blob)
+            self.assertNotIn(pin["slug"], {"christmas", "holiday-bundle"})
             self.assertLessEqual(len(pin["title"]), 100)
             self.assertLessEqual(len(pin["description"]), 500)
             self.assertIn("25% of every sale goes to charity", pin["description"])
@@ -102,6 +115,16 @@ class DailyPinTests(unittest.TestCase):
                     break
         self.assertIsNotNone(adhd)
         self.assertIn("ADHD", adhd["title"])
+
+    def test_january_pins_say_start_2027_or_january_reset(self):
+        planned = self.gen.plan_pins(self.products, date(2027, 1, 1), 10)
+        phrases = set()
+        for pin in planned:
+            blob = (pin["title"] + " " + pin["description"] + " " + pin["headline"]).lower()
+            self.assertTrue("start 2027" in blob or "january reset" in blob)
+            self.assertNotIn("get ready for 2027", blob)
+            phrases.add("start 2027" if "start 2027" in blob else "january reset")
+        self.assertEqual(phrases, {"start 2027", "january reset"})
 
     def test_render_pin_is_1000x1500_and_layouts_differ(self):
         mockup = Image.new("RGB", (794, 635), (80, 120, 160))
@@ -131,18 +154,26 @@ class DailyPinTests(unittest.TestCase):
 
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            pages = root / "p" / "fitness"
-            pages.mkdir(parents=True)
-            (pages / "index.html").write_text(
-                "\n".join(
-                    [
-                        "<h1>Fitness Planner</h1>",
-                        '<img src="/fixtures/mock.png" alt="Fitness Planner">',
-                        '<a href="https://zibblystore.etsy.com/ca/listing/4599144707/fitness-planner-printable-2027-workout">Get it on Etsy</a>',
-                    ]
-                ),
-                encoding="utf-8",
-            )
+            listings = {
+                "mini-planner": ("New Year Reset Mini Planner", "4628538314/weekly-planner-printable-undated-habit"),
+                "reset-bundle": ("New Year Reset Bundle", "4602697564/new-year-reset-bundle-2027-planner"),
+                "2027-planner": ("2027 Planner", "4599086021/2027-planner-printable-new-year-goal"),
+                "budget": ("Budget Planner", "4598975283/2027-budget-planner-printable-monthly"),
+                "fitness": ("Fitness Planner", "4599144707/fitness-planner-printable-2027-workout"),
+            }
+            for slug, (name, listing) in listings.items():
+                pages = root / "p" / slug
+                pages.mkdir(parents=True)
+                (pages / "index.html").write_text(
+                    "\n".join(
+                        [
+                            f"<h1>{name}</h1>",
+                            '<img src="/fixtures/mock.png" alt="Planner">',
+                            f'<a href="https://zibblystore.etsy.com/ca/listing/{listing}">Get it on Etsy</a>',
+                        ]
+                    ),
+                    encoding="utf-8",
+                )
             fixtures = root / "fixtures"
             fixtures.mkdir()
             Image.new("RGB", (320, 240), (180, 90, 40)).save(fixtures / "mock.png")
@@ -172,8 +203,9 @@ class DailyPinTests(unittest.TestCase):
                 self.assertTrue(path.is_file())
                 with Image.open(path) as image:
                     self.assertEqual(image.size, (1000, 1500))
-                self.assertIn(f"{SITE}/p/fitness", feed)
+                self.assertIn(f"{SITE}/p/{item['slug']}", feed)
                 self.assertIn(f"{SITE}/pins/img/{item['image']}", feed)
+                self.assertIn("get ready for 2027", item["title"].lower())
             again = self.gen.publish_day(root, day, count=2)
             self.assertEqual(again, 0)
             self.assertEqual(len(json.loads((manifest_dir / "manifest.json").read_text(encoding="utf-8"))["items"]), 2)
@@ -216,6 +248,21 @@ class DailyPinTests(unittest.TestCase):
         chosen = builder.newest_items(items, 60)
         self.assertEqual(len(chosen), 60)
         self.assertEqual(chosen[0]["guid"], items[-1]["guid"])
+
+    def test_live_feed_has_no_retired_seasonal_pins(self):
+        manifest = json.loads((ROOT / "pins" / "manifest.json").read_text(encoding="utf-8"))
+        feed = (ROOT / "pins.xml").read_text(encoding="utf-8").lower()
+        for item in manifest["items"]:
+            blob = " ".join([item["guid"], item["slug"], item["title"], item["description"], item["image"]]).lower()
+            self.assertNotIn("christmas", blob, item["guid"])
+            self.assertNotIn("holiday", blob, item["guid"])
+            self.assertNotIn("festive", blob, item["guid"])
+            self.assertNotIn("xmas", blob, item["guid"])
+        for word in ("christmas", "holiday", "festive", "xmas"):
+            self.assertNotIn(word, feed)
+        dec29 = [item for item in manifest["items"] if item["guid"].startswith("2026-12-29-daily-")]
+        self.assertEqual(len(dec29), 10)
+        self.assertTrue(all(item["slug"] not in {"christmas", "holiday-bundle"} for item in dec29))
 
 
 if __name__ == "__main__":

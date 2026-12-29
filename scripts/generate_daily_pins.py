@@ -10,6 +10,10 @@ Run: python3 scripts/generate_daily_pins.py
 
 The script is safe to run twice on the same UTC date: the second run adds
 nothing. pins.xml still keeps the newest 60 items.
+
+Christmas Planner and Holiday Bundle are retired. New pins are framed for
+2027: "get ready for 2027" before 1 January 2027, then "start 2027" or
+"January reset". The Mini Planner is weighted first.
 """
 
 from __future__ import annotations
@@ -46,22 +50,35 @@ PALETTES = (
     {"bg": (92, 36, 48), "ink": (255, 248, 240), "accent": (240, 197, 106), "muted": (230, 196, 196)},
 )
 
+RETIRED_SLUGS = frozenset({"christmas", "holiday-bundle"})
+PRIORITY_SLUGS = ("mini-planner", "reset-bundle", "2027-planner", "budget")
+# Three Mini Planner pins, then two each of the next three lead products.
+DAILY_MIX = (
+    "mini-planner",
+    "mini-planner",
+    "mini-planner",
+    "reset-bundle",
+    "reset-bundle",
+    "2027-planner",
+    "2027-planner",
+    "budget",
+    "budget",
+)
+SALE_LAST_DAY = date(2027, 2, 7)
+BANNED_PIN_WORDS = ("christmas", "holiday", "festive", "xmas", "50%")
+
 HEADLINES = (
-    "{name}",
-    "Printable {name}",
-    "Print it at home",
-    "Instant download",
-    "A page you can print",
-    "Plan it on paper",
+    "{phrase}: {name}",
+    "{phrase}",
+    "{name}, {phrase}",
+    "Printable {name}, {phrase}",
 )
 
 TITLE_TEMPLATES = (
-    "{name} Printable | Digital Planner Download",
-    "{name} | Printable Digital Planner, Instant Download",
-    "Printable {name} | Digital Planner to Print at Home",
-    "{name} Digital Download | Printable Planner Pages",
-    "{name} | Instant Download Printable Planner",
-    "Printable {name} | Instant Digital Planner",
+    "{phrase} | {name} printable planner",
+    "{name} printable | {phrase}",
+    "Printable {name} | {phrase}",
+    "{phrase}: printable {name}",
 )
 
 EXTRAS = {
@@ -73,26 +90,24 @@ EXTRAS = {
     "moving": "Moving planner pages for boxes, dates, and the new place.",
     "wedding": "Wedding planner pages for guests, budget, and the day.",
     "travel": "Travel planner pages for the itinerary and packing list.",
-    "christmas": "Christmas planner pages for gifts, meals, and the holiday.",
     "reading-journal": "Reading journal pages for books, notes, and a log.",
     "small-business": "Small business planner pages for offers, tasks, and money.",
-    "2027-planner": "2027 planner pages for goals, months, and the new year.",
-    "mini-planner": "Undated mini planner pages for the week and a monthly view.",
-    "reset-bundle": "New year reset bundle: fitness, meals, and a 2027 planner.",
-    "holiday-bundle": "Holiday planner bundle for Christmas planning and meals.",
+    "2027-planner": "2027 planner pages for goals, months, and the year ahead.",
+    "mini-planner": "Mini planner pages for the week and a monthly view.",
+    "reset-bundle": "Reset bundle with fitness, meals, and a 2027 planner.",
 }
 
 DESC_TEMPLATES = (
-    "{name} printable. A digital planner you download and print at home. {extra} 25% of every sale goes to charity.",
-    "Printable {name}. Digital planner pages, instant download, nothing to ship. {extra} 25% of every sale goes to charity.",
-    "{name}: printable digital planner. Print at home the same day. {extra} 25% of every sale goes to charity.",
+    "{phrase}. {name} printable. A digital planner you download and print at home. {extra} 25% of every sale goes to charity.",
+    "{phrase}. Printable {name}. Digital planner pages, instant download, nothing to ship. {extra} 25% of every sale goes to charity.",
+    "{phrase}. {name}: printable digital planner. Print at home the same day. {extra} 25% of every sale goes to charity.",
 )
 
 SUBLINES = (
-    "Digital download. Print at home.",
-    "Printable pages. Nothing to ship.",
-    "Instant download for your printer.",
-    "25% of every sale goes to charity.",
+    "{phrase}. Print at home.",
+    "{phrase}. Instant download.",
+    "{phrase}. Nothing to ship.",
+    "{phrase}. 25% of every sale goes to charity.",
 )
 
 LAYOUTS = 4
@@ -149,17 +164,56 @@ def load_products(pages_dir: Path) -> list[dict]:
     return products
 
 
+def active_products(products: list[dict]) -> list[dict]:
+    return [product for product in products if product["slug"] not in RETIRED_SLUGS]
+
+
+def season_phrase(day: date, index: int = 0) -> str:
+    if day < date(2027, 1, 1):
+        return "get ready for 2027"
+    return "start 2027" if index % 2 == 0 else "January reset"
+
+
 def select_products(products: list[dict], day: date, count: int) -> list[dict]:
     if count < 1:
         raise DailyPinError("count must be positive")
-    if not products:
+    by_slug = {product["slug"]: product for product in active_products(products)}
+    if not by_slug:
         raise DailyPinError("no products to rotate")
-    start = (day.toordinal() * count) % len(products)
-    return [products[(start + index) % len(products)] for index in range(count)]
+    missing = [slug for slug in PRIORITY_SLUGS if slug not in by_slug]
+    if missing:
+        raise DailyPinError("missing lead products: " + ", ".join(missing))
+    secondary = sorted(slug for slug in by_slug if slug not in PRIORITY_SLUGS)
+    mix = list(DAILY_MIX)
+    if secondary:
+        mix.append(secondary[day.toordinal() % len(secondary)])
+    chosen = []
+    for index in range(count):
+        slug = mix[index % len(mix)]
+        if index >= len(mix):
+            slug = "mini-planner"
+        chosen.append(by_slug[slug])
+    return chosen
 
 
-def _fill(template: str, name: str, extra: str = "") -> str:
-    text = template.format(name=name, extra=extra)
+def retired_item(item: dict) -> bool:
+    slug = str(item.get("slug", ""))
+    blob = " ".join(str(item.get(key, "")) for key in ("guid", "slug", "image")).lower()
+    return slug in RETIRED_SLUGS or "christmas" in blob or "holiday-bundle" in blob
+
+
+def assert_pin_copy(pin: dict) -> None:
+    blob = " ".join(
+        str(pin.get(key, ""))
+        for key in ("guid", "title", "description", "headline", "subline", "image")
+    ).lower()
+    for word in BANNED_PIN_WORDS:
+        if word in blob:
+            raise DailyPinError(f"{pin.get('guid')}: pin copy contains {word}")
+
+
+def _fill(template: str, name: str, extra: str = "", phrase: str = "") -> str:
+    text = template.format(name=name, extra=extra, phrase=phrase)
     text = re.sub(r"\s+", " ", text).strip()
     return text
 
@@ -171,16 +225,20 @@ def plan_pins(products: list[dict], day: date, count: int = DAILY_COUNT) -> list
     planned = []
     for index, product in enumerate(chosen):
         name = product["name"]
+        phrase = season_phrase(day, index)
         extra = EXTRAS.get(product["slug"], f"{name} printable pages.")
-        headline = _fill(HEADLINES[(ordinal + index) % len(HEADLINES)], name)
-        title = _fill(TITLE_TEMPLATES[(ordinal + index) % len(TITLE_TEMPLATES)], name)
+        headline = _fill(HEADLINES[(ordinal + index) % len(HEADLINES)], name, phrase=phrase)
+        title = _fill(TITLE_TEMPLATES[(ordinal + index) % len(TITLE_TEMPLATES)], name, phrase=phrase)
         if len(title) > 100:
             title = title[:97].rstrip() + "..."
         description = _fill(
             DESC_TEMPLATES[(ordinal * 2 + index) % len(DESC_TEMPLATES)],
             name,
             extra,
+            phrase,
         )
+        if day <= SALE_LAST_DAY and index % 2 == 0:
+            description = description.rstrip(".") + ". 30% off the whole shop on Etsy."
         if len(description) > 500:
             description = description[:497].rstrip() + "..."
         minutes = PUB_SLOTS[index % len(PUB_SLOTS)]
@@ -195,13 +253,14 @@ def plan_pins(products: list[dict], day: date, count: int = DAILY_COUNT) -> list
                 "pubDate": published.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "image": f"{guid}.png",
                 "headline": headline,
-                "subline": SUBLINES[(ordinal + index) % len(SUBLINES)],
+                "subline": _fill(SUBLINES[(ordinal + index) % len(SUBLINES)], name, phrase=phrase),
                 "layout": (ordinal + index) % LAYOUTS,
                 "palette": (ordinal * 3 + index) % len(PALETTES),
                 "etsy": product["etsy"],
                 "image_src": product["image_src"],
             }
         )
+        assert_pin_copy(planned[-1])
     return planned
 
 
@@ -366,20 +425,67 @@ def daily_items(items: list[dict], day: date) -> list[dict]:
     return [item for item in items if str(item.get("guid", "")).startswith(prefix)]
 
 
+def _drop_retired(manifest: dict, root: Path) -> int:
+    kept = []
+    removed = 0
+    image_dir = root / "pins" / "img"
+    for item in manifest["items"]:
+        if not retired_item(item):
+            kept.append(item)
+            continue
+        removed += 1
+        image_name = str(item.get("image", ""))
+        image_path = image_dir / image_name
+        if image_name and image_path.is_file() and image_path.parent == image_dir:
+            image_path.unlink()
+    manifest["items"] = kept
+    return removed
+
+
+def _unused_guid(day: date, slug: str, known: set[str]) -> str:
+    index = 1
+    while True:
+        guid = f"{day.isoformat()}-daily-{index:02d}-{slug}"
+        if guid not in known and not any(existing.startswith(f"{day.isoformat()}-daily-{index:02d}-") for existing in known):
+            return guid
+        index += 1
+
+
 def publish_day(root: Path, day: date, count: int = DAILY_COUNT, opener=default_opener) -> int:
-    """Append `count` pins for `day` and rebuild pins.xml. Return how many were added."""
+    """Append pins until `day` has `count`, drop retired items, and rebuild pins.xml."""
     manifest = load_manifest(root)
+    removed = _drop_retired(manifest, root)
     already = daily_items(manifest["items"], day)
-    if len(already) >= count:
+    if len(already) >= count and removed == 0:
         return 0
-    if already:
-        raise DailyPinError(f"{day.isoformat()} has {len(already)} daily pins, expected 0 or {count}")
 
     products = load_products(root / "p")
-    planned = plan_pins(products, day, count)
-    known = {item.get("guid") for item in manifest["items"]}
-    if any(pin["guid"] in known for pin in planned):
-        raise DailyPinError("refusing to reuse a guid")
+    planned = []
+    if len(already) < count:
+        fresh = plan_pins(products, day, count)
+        known = {item.get("guid") for item in manifest["items"]}
+        used_slots = {
+            item["pubDate"]
+            for item in already
+            if isinstance(item.get("pubDate"), str)
+        }
+        for pin in fresh:
+            if len(already) + len(planned) >= count:
+                break
+            if pin["pubDate"] in used_slots:
+                continue
+            guid = _unused_guid(day, pin["slug"], known)
+            pin = dict(pin)
+            pin["guid"] = guid
+            pin["image"] = f"{guid}.png"
+            assert_pin_copy(pin)
+            planned.append(pin)
+            known.add(guid)
+            used_slots.add(pin["pubDate"])
+        if len(already) + len(planned) < count:
+            raise DailyPinError(f"{day.isoformat()} could not be filled to {count} pins")
+    if not planned and removed == 0:
+        return 0
 
     font_bold = find_font(FONT_BOLD)
     font_regular = find_font(FONT_REGULAR)
