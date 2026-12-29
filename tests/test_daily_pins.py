@@ -212,17 +212,9 @@ class DailyPinTests(unittest.TestCase):
 
     def test_sources_do_not_name_the_banned_shop_words(self):
         script = (ROOT / "scripts" / "generate_daily_pins.py").read_text(encoding="utf-8")
-        workflow = (ROOT / ".github/workflows/daily-pins.yml").read_text(encoding="utf-8")
-        for blob in (script, workflow):
-            self.assertNotIn(BANNED, blob)
-            self.assertNotIn(TIDY, blob)
-        self.assertIn('cron: "17 13 * * *"', workflow)
-        self.assertIn('cron: "17 16 * * *"', workflow)
-        self.assertNotIn('cron: "0 13 * * *"', workflow)
-        self.assertIn("workflow_dispatch:", workflow)
-        self.assertIn("contents: write", workflow)
-        self.assertIn("tests/test_storefront.py", workflow)
-        self.assertIn("generate_daily_pins.py", workflow)
+        self.assertNotIn(BANNED, script)
+        self.assertNotIn(TIDY, script)
+        self.assertFalse((ROOT / ".github/workflows/daily-pins.yml").exists())
 
     def test_window_stays_at_sixty_after_many_days(self):
         builder_path = ROOT / "scripts" / "build_pins_rss.py"
