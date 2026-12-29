@@ -18,7 +18,7 @@ That skip applies to a deployment of a commit that contains this `vercel.json`. 
 
 ## Homepage
 
-The homepage is New Year Reset & 2027 Printable Planners. The banner promotes 30% off shop-wide on Etsy for the New Year Reset sale, through Jan 2. The lead offers are the New Year Reset Bundle (CA$14.99) and the New Year Reset Mini Planner (CA$2.49). The Holiday Bundle is CA$10.99. Product cards link to the Share & Save `/ca/` listing on `zibblystore.etsy.com`. Every product card says that 25% of every sale goes to charity. Landing pages say "30% off right now on Etsy".
+The homepage is New Year Reset & 2027 Printable Planners. The banner promotes 30% off shop-wide on Etsy for the New Year Reset sale, through Jan 2. The featured cards are the New Year Reset Bundle (CA$14.99), the New Year Reset Mini Planner (CA$2.49), and the 2027 Planner (CA$6.99). Product cards link to the Share & Save `/ca/` listing on `zibblystore.etsy.com`. Every product card says that 25% of every sale goes to charity. Landing pages say "30% off right now on Etsy".
 
 `NEW_YEAR_RESET_BUNDLE_URL` in the `EDIT HERE` script is `https://zibblystore.etsy.com/ca/listing/4602697564/new-year-reset-bundle-2027-planner`. The bundle button reads that value.
 
