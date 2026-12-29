@@ -129,6 +129,11 @@ def render_feed(manifest: dict | None = None, root: Path = ROOT) -> str:
         if guid in seen_guids:
             raise FeedError(f"duplicate guid: {guid}")
         seen_guids.add(guid)
+        slug = raw.get("slug")
+        image = raw.get("image")
+        retired_blob = f"{guid} {slug} {image}".lower()
+        if slug in {"christmas", "holiday-bundle"} or "christmas" in retired_blob or "holiday-bundle" in retired_blob:
+            continue
         normalized.append({field: _require_text(raw, field, guid) for field in REQUIRED_ITEM_FIELDS})
 
     selected = newest_items(normalized, window)
