@@ -23,7 +23,7 @@ class ClosetLightShopTests(unittest.TestCase):
         self.assertIn("<title>Zibbly | Motion-Sensor Closet Lights, 3-Pack</title>", self.html)
         self.assertIn("Reach in.", self.html)
         self.assertIn("Lights on.", self.html)
-        self.assertIn('paypalClientId:""', self.html)
+        self.assertIn('paypalClientId:"BAA7458iU4hjHwjEN5OmKXeV3RYYPPukI_zpFm6wnoZ44IZTHoslczeA-b3ASfbGNYPjQeurJ9rvjX0eu0"', self.html)
         self.assertIn("CA$34.99", self.html)
         self.assertNotIn("zibblystore.etsy.com", self.html)
         self.assertNotIn("p:domain_verify", self.html)
