@@ -38,8 +38,6 @@ section.s{padding:80px 20px;max-width:1000px;margin:auto}
 .card{background:linear-gradient(160deg,#1d1c2e,#101019);border:1px solid #ffffff14;border-radius:28px;padding:28px}
 .card svg{width:52px;height:52px;fill:none;stroke:var(--glow);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:36px}
 .card h3{font-size:28px;letter-spacing:-.02em}
-.spots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 8px;scroll-padding:20px}
-.spot{flex:0 0 72%;scroll-snap-align:start;height:300px;border-radius:28px;padding:24px;display:flex;align-items:flex-end;font-size:30px;font-weight:800;background:radial-gradient(circle at 50% 0,#ffd58a 0,#8a5a25 22%,#17131c 68%)}
 .buy{background:var(--ink);color:#12101a;border-radius:36px;padding:32px 22px;text-align:center}
 .buy p{color:#5b586b}
 .trio{display:flex;justify-content:center;gap:10px;margin:10px 0 28px}
@@ -61,7 +59,7 @@ footer{text-align:center;padding:30px 20px 130px;color:var(--mute);font-size:14p
  .copy{left:7%;top:18%;right:auto;width:46%}
  .scene{left:50%;width:50%}.scene svg{top:8%;height:92%}.strip{left:58%;right:8%;top:18%}
  .dark{--x:75%}
- .cards{grid-template-columns:repeat(3,1fr)}.spot{flex:1}
+ .cards{grid-template-columns:repeat(3,1fr)}
  .buy{max-width:520px;margin:auto}.bar{left:auto;width:360px}
 }
 @media(max-width:759px){
@@ -95,11 +93,6 @@ footer{text-align:center;padding:30px 20px 130px;color:var(--mute);font-size:14p
     <article class="card rv"><svg viewBox="0 0 48 48"><rect x="6" y="14" width="32" height="20" rx="5"/><path d="M43 21v6M23 17l-6 8h8l-5 7"/></svg><h3>Recharges</h3><p>Plug it in instead of swapping batteries.</p></article>
     <article class="card rv"><svg viewBox="0 0 48 48"><path d="M8 40L40 8M14 20l-4 4a8 8 0 0012 12l4-4M34 28l4-4a8 8 0 00-12-12l-4 4"/></svg><h3>Zero wiring</h3><p>No electrician and no drilling into the mains.</p></article>
   </div>
-</section>
-
-<section class="s" style="padding-top:0">
-  <h2 class="rv">Where will<br>yours go?</h2>
-  <div class="spots"><div class="spot">Closet</div><div class="spot">Pantry</div><div class="spot">Under the stairs</div></div>
 </section>
 
 <section class="s" id="buy">
